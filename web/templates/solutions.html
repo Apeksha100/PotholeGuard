@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Solutions · PotholeGuard{% endblock %}
+{% block content %}
+<h1 style="font-size:1.35rem;margin-bottom:0.25rem">📢 Solutions & Report a Pothole</h1>
+<p style="color:var(--muted);font-size:0.9rem;margin-bottom:0.75rem">Use official channels so authorities can schedule repairs.</p>
+
+<div class="info-box">
+  PotholeGuard detects potholes from photos.
+  To get them fixed, register a complaint on the appropriate government portal below.
+</div>
+
+<p class="section-title">Official complaint portals (India)</p>
+<div class="grid-3">
+  <div class="card">
+    <h3>🇮🇳 National — CPGRAMS</h3>
+    <p>Centralized Public Grievance Redress and Monitoring System.</p>
+    <p style="margin-top:0.5rem"><a href="https://pgportal.gov.in/" target="_blank" rel="noopener">Open CPGRAMS →</a></p>
+  </div>
+  <div class="card">
+    <h3>🏙️ Delhi — MCD / NDMC</h3>
+    <p>Municipal complaints including roads and potholes.</p>
+    <p style="margin-top:0.5rem">
+      <a href="https://www.mcdonline.nic.in/" target="_blank" rel="noopener">MCD →</a> ·
+      <a href="https://www.ndmc.gov.in/" target="_blank" rel="noopener">NDMC →</a>
+    </p>
+  </div>
+  <div class="card">
+    <h3>🌆 Mumbai — BMC</h3>
+    <p>Report potholes and road damage in Mumbai.</p>
+    <p style="margin-top:0.5rem"><a href="https://portal.mcgm.gov.in/" target="_blank" rel="noopener">MCGM Portal →</a></p>
+  </div>
+  <div class="card">
+    <h3>🛣️ Highways — NHAI</h3>
+    <p>National highway related complaints.</p>
+    <p style="margin-top:0.5rem"><a href="https://nhai.gov.in/" target="_blank" rel="noopener">NHAI →</a></p>
+  </div>
+</div>
+
+<p class="section-title">How to report effectively</p>
+<ol style="font-size:0.9rem;padding-left:1.2rem;color:var(--text)">
+  <li>Take a clear photo (you can use <a href="/detect">Detect</a> first).</li>
+  <li>Note the exact location (landmark or road name).</li>
+  <li>Open the portal for your city or CPGRAMS.</li>
+  <li>Submit the complaint and keep the reference number.</li>
+</ol>
+<p style="font-size:0.85rem;color:var(--muted);margin-top:0.75rem">
+  Detection feedback from this app is stored locally under <code>results/feedback/</code>.
+  Government portals handle official repair requests.
+</p>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Contact · PotholeGuard{% endblock %}
+
+{% block content %}
+
+<h1 style="font-size:1.35rem;margin-bottom:0.25rem">✉️ Contact</h1>
+
+<p style="color:var(--muted);font-size:0.9rem;margin-bottom:0.75rem">
+    Send feedback or questions. Messages are saved on the server.
+</p>
+
+<div class="info-box">
+    For official pothole complaints to the government, use the portals on the
+    <a href="/solutions">Solutions</a> page.
+    This form is for product feedback and support.
+</div>
+
+<div class="panel" style="max-width:480px">
+    <form id="contactForm">
+
+        <div class="form-group">
+            <label for="cName">Name</label>
+            <input type="text" name="name" id="cName"
+                   placeholder="Enter your name" required />
+        </div>
+
+        <div class="form-group">
+            <label for="cEmail">Email</label>
+            <input type="email" name="email" id="cEmail"
+                   placeholder="Enter your email" required />
+        </div>
+
+        <div class="form-group">
+            <label for="cMessage">Message</label>
+            <textarea name="message" id="cMessage"
+                      placeholder="Write your feedback or question..."
+                      required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="cBtn">
+            Send message
+        </button>
+    </form>
+
+    <p id="formMsg"
+       style="margin-top:0.75rem;font-size:0.9rem;display:none"></p>
+</div>
+
+<script>
+document.getElementById('contactForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn = document.getElementById('cBtn');
+    const msg = document.getElementById('formMsg');
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    msg.style.display = 'none';
+
+    try {
+        const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                name: document.getElementById('cName').value.trim(),
+                email: document.getElementById('cEmail').value.trim(),
+                message: document.getElementById('cMessage').value.trim()
+            })
+        });
+
+        const data = await res.json();
+        msg.style.display = 'block';
+
+        if (res.ok && data.ok) {
+            msg.style.color = 'var(--accent)';
+            msg.textContent = 'Message saved successfully. Thank you!';
+            e.target.reset();
+        } else {
+            msg.style.color = '#ef4444';
+            msg.textContent = data.error || 'Could not save message.';
+        }
+
+    } catch (err) {
+        msg.style.display = 'block';
+        msg.style.color = '#ef4444';
+        msg.textContent = 'Network error. Is the server running?';
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Send message';
+});
+</script>
+
+{% endblock %}

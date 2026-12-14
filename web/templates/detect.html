@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}Detect · PotholeGuard{% endblock %}
+{% block content %}
+<h1 style="font-size:1.35rem;margin-bottom:0.25rem">🔍 Detect Potholes</h1>
+<p style="color:var(--muted);font-size:0.9rem;margin-bottom:1rem">
+  Single or batch upload. Severity is estimated from box size (Small / Medium / Large).
+</p>
+
+<div class="panel" style="margin-bottom:1rem">
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin-bottom:0.75rem">
+    <label style="font-size:0.85rem">Mode
+      <select id="mode" style="margin-left:0.35rem;padding:0.3rem 0.5rem;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+        <option value="single">Single image</option>
+        <option value="batch">Batch (multiple images)</option>
+      </select>
+    </label>
+    <label style="font-size:0.85rem">Certainty
+      <input type="range" id="conf" min="0.1" max="0.9" step="0.05" value="0.25" style="vertical-align:middle;margin-left:0.35rem" />
+      <span id="confVal">0.25</span>
+    </label>
+    <button type="button" class="btn btn-primary" id="runBtn">Run detection</button>
+  </div>
+  <div class="upload-zone" id="dropZone">
+    <input type="file" id="fileInput" accept="image/*" hidden />
+    <input type="file" id="fileInputMulti" accept="image/*" multiple hidden />
+    <p id="dropText">Click or drop image(s) here</p>
+  </div>
+</div>
+
+<div id="singlePanel">
+  <div class="detect-grid">
+    <div class="panel">
+      <h2>Your photo</h2>
+      <img id="origImg" alt="Original" style="display:none" />
+      <p id="origPlaceholder" style="color:var(--muted);font-size:0.85rem;padding:2rem 0;text-align:center">No image yet</p>
+    </div>
+    <div class="panel">
+      <h2>AI result</h2>
+      <img id="resultImg" alt="Result" style="display:none" />
+      <p id="resultPlaceholder" style="color:var(--muted);font-size:0.85rem;padding:2rem 0;text-align:center">Result will appear here</p>
+    </div>
+  </div>
+  <div id="summary" style="display:none;margin-top:1rem">
+    <div class="info-box" id="summaryText"></div>
+    <div class="stats-row" id="statsRow"></div>
+    <details style="margin-top:0.75rem">
+      <summary style="cursor:pointer;font-size:0.9rem;font-weight:600">Technical details & severity</summary>
+      <div id="techTable" style="margin-top:0.5rem"></div>
+    </details>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem">
+      <a id="downloadBtn" class="btn btn-primary" style="display:none" download="pothole_result.jpg">⬇️ Image</a>
+      <button type="button" class="btn btn-dark" id="markWrong" style="display:none">Mark as incorrect</button>
+      <button type="button" class="btn btn-outline" id="markOk" style="display:none;border-color:var(--border);color:var(--text)">Mark as correct</button>
+    </div>
+    <p id="feedbackMsg" style="font-size:0.85rem;margin-top:0.5rem;display:none"></p>
+  </div>
+</div>
+
+<div id="batchPanel" style="display:none">
+  <div id="batchList" style="margin-top:0.5rem"></div>
+  <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.85rem">
+    <button type="button" class="btn btn-primary" id="csvBtn" style="display:none">⬇️ CSV report</button>
+    <button type="button" class="btn btn-primary" id="pdfBtn" style="display:none">⬇️ PDF report</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const conf = document.getElementById('conf');
+const confVal = document.getElementById('confVal');
+const modeSel = document.getElementById('mode');
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const fileInputMulti = document.getElementById('fileInputMulti');
+let lastResult = null;
+let batchRows = [];
+
+conf.oninput = () => confVal.textContent = conf.value;
+modeSel.onchange = () => {
+  const batch = modeSel.value === 'batch';
+  document.getElementById('singlePanel').style.display = batch ? 'none' : 'block';
+  document.getElementById('batchPanel').style.display = batch ? 'block' : 'none';
+  document.getElementById('dropText').textContent = batch ? 'Click or drop multiple images' : 'Click or drop image(s) here';
+};
+
+dropZone.onclick = () => (modeSel.value === 'batch' ? fileInputMulti : fileInput).click();
+fileInput.onchange = () => { if (fileInput.files[0]) showOrig(fileInput.files[0]); };
+fileInputMulti.onchange = () => {
+  document.getElementById('dropText').textContent = fileInputMulti.files.length + ' file(s) selected';
+};
+
+function showOrig(file) {
+  const url = URL.createObjectURL(file);
+  const img = document.getElementById('origImg');
+  img.src = url; img.style.display = 'block';
+  document.getElementById('origPlaceholder').style.display = 'none';
+  document.getElementById('dropText').textContent = file.name;
+}
+
+document.getElementById('runBtn').onclick = async () => {
+  const btn = document.getElementById('runBtn');
+  btn.disabled = true; btn.textContent = 'Detecting...';
+  try {
+    if (modeSel.value === 'batch') await runBatch();
+    else await runSingle();
+  } catch (e) { alert(e.message); }
+  btn.disabled = false; btn.textContent = 'Run detection';
+};
+
+async function runSingle() {
+  if (!fileInput.files[0]) throw new Error('Select an image');
+  const fd = new FormData();
+  fd.append('image', fileInput.files[0]);
+  fd.append('conf', conf.value);
+  const res = await fetch('/api/detect', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  lastResult = data;
+  showSingleResult(data);
+}
+
+function showSingleResult(data) {
+  const resultImg = document.getElementById('resultImg');
+  resultImg.src = 'data:image/jpeg;base64,' + data.image;
+  resultImg.style.display = 'block';
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  document.getElementById('summary').style.display = 'block';
+  const n = data.count;
+  const sc = data.severity_counts || {};
+  document.getElementById('summaryText').innerHTML = n === 0
+    ? 'No potholes clearly detected. Try lowering certainty.'
+    : `<strong>Found ${n} pothole${n>1?'s':''}.</strong>
+       Small: ${sc.Small||0} · Medium: ${sc.Medium||0} · Large: ${sc.Large||0}`;
+  document.getElementById('statsRow').innerHTML = n ? `
+    <div class="stat"><div class="n">${n}</div><div class="l">Potholes</div></div>
+    <div class="stat"><div class="n">${(data.avg_conf*100).toFixed(0)}%</div><div class="l">Avg certainty</div></div>
+    <div class="stat"><div class="n">${sc.Large||0}</div><div class="l">Large</div></div>` : '';
+  if (n > 0) {
+    let rows = data.boxes.map((b,i) =>
+      `<tr><td>${i+1}</td><td>${b.conf.toFixed(3)}</td><td>${b.severity}</td><td>${b.x}</td><td>${b.y}</td><td>${b.w}×${b.h}</td></tr>`).join('');
+    document.getElementById('techTable').innerHTML =
+      `<table><thead><tr><th>ID</th><th>Conf</th><th>Severity</th><th>X</th><th>Y</th><th>Size</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const dl = document.getElementById('downloadBtn');
+    dl.href = resultImg.src; dl.style.display = 'inline-flex';
+  }
+  document.getElementById('markWrong').style.display = 'inline-flex';
+  document.getElementById('markOk').style.display = 'inline-flex';
+}
+
+async function runBatch() {
+  if (!fileInputMulti.files.length) throw new Error('Select images');
+  const fd = new FormData();
+  for (const f of fileInputMulti.files) fd.append('images', f);
+  fd.append('conf', conf.value);
+  const res = await fetch('/api/detect_batch', { method: 'POST', body: fd });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error);
+  batchRows = data.results.filter(r => !r.error);
+  const list = document.getElementById('batchList');
+  list.innerHTML = batchRows.map(r => {
+    const sc = r.severity_counts || {};
+    return `<div class="card" style="margin-bottom:0.5rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+      <img src="data:image/jpeg;base64,${r.image}" style="width:140px;border-radius:8px" />
+      <div>
+        <strong>${r.filename}</strong><br>
+        <span style="font-size:0.85rem;color:var(--muted)">
+          ${r.count} pothole(s) · S/M/L: ${sc.Small||0}/${sc.Medium||0}/${sc.Large||0} · avg ${(r.avg_conf*100).toFixed(0)}%
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('csvBtn').style.display = 'inline-flex';
+  document.getElementById('pdfBtn').style.display = 'inline-flex';
+}
+
+async function sendFeedback(mark) {
+  if (!lastResult) return;
+  const res = await fetch('/api/feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      filename: lastResult.filename,
+      mark,
+      note: mark === 'incorrect' ? 'User marked false detection' : 'User confirmed',
+      boxes: lastResult.boxes
+    })
+  });
+  const data = await res.json();
+  const msg = document.getElementById('feedbackMsg');
+  msg.style.display = 'block';
+  msg.textContent = data.ok ? 'Feedback saved. Thank you — this helps improve the model later.' : 'Could not save feedback.';
+}
+document.getElementById('markWrong').onclick = () => sendFeedback('incorrect');
+document.getElementById('markOk').onclick = () => sendFeedback('correct');
+
+async function downloadReport(type) {
+  const res = await fetch('/api/report/' + type, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rows: batchRows, title: 'PotholeGuard Batch Report' })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    alert(err.error || 'Report failed');
+    return;
+  }
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = type === 'csv' ? 'pothole_report.csv' : 'pothole_report.pdf';
+  a.click();
+}
+document.getElementById('csvBtn').onclick = () => downloadReport('csv');
+document.getElementById('pdfBtn').onclick = () => downloadReport('pdf');
+</script>
+{% endblock %}

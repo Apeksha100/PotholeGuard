@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}PotholeGuard{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <a class="nav-brand" href="/">🕳️ PotholeGuard</a>
+    <div class="nav-links">
+      <a href="/" class="{% if active == 'home' %}active{% endif %}">Home</a>
+      <a href="/detect" class="{% if active == 'detect' %}active{% endif %}">Detect</a>
+      <a href="/map" class="{% if active == 'map' %}active{% endif %}">Map</a>
+      <a href="/solutions" class="{% if active == 'solutions' %}active{% endif %}">Solutions</a>
+      <a href="/about" class="{% if active == 'about' %}active{% endif %}">About</a>
+      <a href="/contact" class="{% if active == 'contact' %}active{% endif %}">Contact</a>
+      <button class="theme-btn" id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <strong>PotholeGuard</strong> · AI Road Monitoring ·
+    <a href="/detect">Detect</a> ·
+    <a href="/solutions">Report</a> ·
+    <a href="/contact">Contact</a>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

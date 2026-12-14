@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}PotholeGuard · AI Road Monitoring{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Spot every pothole.<br>Fix roads faster.</h1>
+  <p>Upload a road photo — AI highlights potholes in seconds, estimates severity, and helps you report them through official channels.</p>
+  <div class="hero-actions">
+    <a class="btn btn-primary" href="/detect">🔍 Detect potholes</a>
+    <a class="btn btn-outline" href="/solutions">📢 Report officially</a>
+  </div>
+</section>
+
+<p class="section-title">Why it matters</p>
+<div class="info-box">
+  Damaged roads cause accidents and costly repairs. Manual checks are slow.
+  PotholeGuard finds potholes from a photo so issues can be reported through official channels.
+</div>
+
+<p class="section-title">What you can do</p>
+<div class="grid-3">
+  <div class="card">
+    <h3>⚡ Instant detection</h3>
+    <p>Upload a road image or a batch. The model boxes potholes and estimates size severity.</p>
+  </div>
+  <div class="card">
+    <h3>🗺️ Map overview</h3>
+    <p>Explore sample pothole locations by severity on an interactive map.</p>
+  </div>
+  <div class="card">
+    <h3>📢 Official reporting</h3>
+    <p>Open government portals from Solutions and register a complaint for your area.</p>
+  </div>
+</div>
+
+<p class="section-title">Model at a glance</p>
+<div class="grid-4">
+  <div class="kpi"><div class="val">77%</div><div class="lbl">Detection score</div></div>
+  <div class="kpi"><div class="val">84%</div><div class="lbl">Precision</div></div>
+  <div class="kpi"><div class="val">67%</div><div class="lbl">Recall</div></div>
+  <div class="kpi"><div class="val">665</div><div class="lbl">Training images</div></div>
+</div>
+{% endblock %}

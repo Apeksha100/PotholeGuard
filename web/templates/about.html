@@ -1,0 +1,215 @@
+
+{% extends "base.html" %}
+
+{% block title %}About · PotholeGuard{% endblock %}
+
+{% block content %}
+
+<div class="container about-page">
+
+    <section class="about-header">
+        <h1>About PotholeGuard</h1>
+        <p>
+            PotholeGuard is a road safety project that uses Machine Learning
+            and Deep Learning techniques to identify potholes in road images.
+        </p>
+    </section>
+
+    <section class="about-section">
+        <h2>Problem & Objective</h2>
+        <p>
+            Potholes can cause road accidents, vehicle damage, and traffic
+            problems. PotholeGuard aims to automate pothole identification
+            using image processing and AI-based models.
+        </p>
+    </section>
+
+    <section class="about-section">
+        <h2>Machine Learning & Deep Learning Approaches</h2>
+
+        <div class="grid-2">
+
+            <div class="card">
+                <h3>Random Forest – Machine Learning</h3>
+                <p>
+                    Random Forest classifies image samples into
+                    <strong>Pothole</strong> and <strong>No-Pothole</strong>
+                    categories using extracted image features.
+                </p>
+                <ul>
+                    <li>Uses color histograms.</li>
+                    <li>Extracts edge and gradient features.</li>
+                    <li>Uses brightness and contrast statistics.</li>
+                    <li>Evaluated using accuracy, precision, recall and F1-score.</li>
+                </ul>
+            </div>
+
+            <div class="card">
+                <h3>YOLOv8 – Deep Learning</h3>
+                <p>
+                    YOLOv8 performs object detection to identify potholes
+                    and locate them in road images.
+                </p>
+                <ul>
+                    <li>Detects potholes in images.</li>
+                    <li>Displays bounding boxes around detected potholes.</li>
+                    <li>Helps identify pothole locations.</li>
+                    <li>Evaluated using precision, recall and mAP.</li>
+                </ul>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="about-section">
+        <h2>How It Works</h2>
+        <ol>
+            <li>Upload a road image.</li>
+            <li>The image is processed by the detection system.</li>
+            <li>YOLOv8 identifies potholes and marks their locations.</li>
+            <li>Random Forest provides image-level pothole classification.</li>
+            <li>The results can be viewed and evaluated.</li>
+        </ol>
+    </section>
+
+    <section class="about-section">
+        <h2>Technologies Used</h2>
+        <div class="tech-list">
+            <span>Python</span>
+            <span>YOLOv8</span>
+            <span>Random Forest</span>
+            <span>OpenCV</span>
+            <span>Scikit-learn</span>
+            <span>Flask</span>
+            <span>HTML</span>
+            <span>CSS</span>
+            <span>JavaScript</span>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <h2>Model Performance</h2>
+        <p>
+            The YOLOv8 model is evaluated using object detection metrics
+            such as precision, recall and mean Average Precision (mAP).
+            The Random Forest model is evaluated using accuracy,
+            precision, recall, F1-score and a confusion matrix.
+        </p>
+    </section>
+
+<section class="about-section technical-terms">
+    <h2>Understand the Technical Terms</h2>
+    <p>New to AI? Expand each term to understand what it means.</p>
+
+    <details>
+        <summary>Accuracy</summary>
+        <p>Accuracy tells us how many predictions made by a model were correct out of all predictions.</p>
+        <p><strong>Example:</strong> If the model makes 100 predictions and 90 are correct, its accuracy is 90%.</p>
+    </details>
+
+    <details>
+        <summary>Precision</summary>
+        <p>Precision tells us how many of the potholes predicted by the model were actually potholes.</p>
+        <p><strong>Example:</strong> If the model detects 100 potholes but only 85 are real, precision is 85%.</p>
+    </details>
+
+    <details>
+        <summary>Recall</summary>
+        <p>Recall tells us how many of the actual potholes the model successfully detected.</p>
+        <p><strong>Example:</strong> If there are 100 actual potholes and the model finds 80, recall is 80%.</p>
+    </details>
+
+    <details>
+        <summary>F1-Score</summary>
+        <p>F1-score combines precision and recall into one score. It helps evaluate the balance between them.</p>
+        <p><strong>Example:</strong> A higher F1-score generally indicates a better balance between precision and recall.</p>
+    </details>
+
+    <details>
+        <summary>Confidence Score</summary>
+        <p>Confidence is the model's estimated certainty about a particular detection or prediction.</p>
+        <p><strong>Example:</strong> A confidence score of 0.90 means the model assigns 90% confidence to that detection. It does not guarantee that the detection is correct.</p>
+    </details>
+
+    <details>
+        <summary>mAP (Mean Average Precision)</summary>
+        <p>mAP evaluates how well an object detection model identifies objects and places bounding boxes around them.</p>
+        <p><strong>Example:</strong> mAP@0.5 measures detection performance using an Intersection over Union (IoU) threshold of 0.5.</p>
+    </details>
+
+    <details>
+        <summary>Bounding Box</summary>
+        <p>A bounding box is a rectangular box drawn around a detected pothole to show its location in an image.</p>
+    </details>
+
+    <details>
+        <summary>Feature Extraction</summary>
+        <p>Feature extraction means identifying useful information from an image, such as color, edges, gradients, brightness and contrast. Your Random Forest model uses these features for classification.</p>
+    </details>
+
+    <details>
+        <summary>Confusion Matrix</summary>
+        <p>A confusion matrix is a table that compares actual classes with predicted classes. It shows correct and incorrect predictions for pothole and no-pothole images.</p>
+    </details>
+</section>
+
+<section class="model-performance">
+    <h2>Random Forest Model Performance</h2>
+    <p>
+        The Random Forest model classifies road images into
+        Pothole and No-Pothole categories using extracted
+        color, gradient, edge, brightness and contrast features.
+    </p>
+
+    <div class="grid-4">
+        <div class="card">
+            <h3>89.58%</h3>
+            <p>Accuracy</p>
+        </div>
+
+        <div class="card">
+            <h3>90.00%</h3>
+            <p>Precision</p>
+        </div>
+
+        <div class="card">
+            <h3>93.10%</h3>
+            <p>Recall</p>
+        </div>
+
+        <div class="card">
+            <h3>91.53%</h3>
+            <p>F1-Score</p>
+        </div>
+    </div>
+
+    <h3>Dataset Information</h3>
+    <p>Training Samples: 2,303</p>
+    <p>Testing Samples: 576</p>
+    <p>Positive Samples: 1,739</p>
+    <p>Negative Samples: 1,140</p>
+
+    <h3>Confusion Matrix</h3>
+    <p>
+        The confusion matrix shows correct and incorrect
+        classifications for Pothole and No-Pothole images.
+    </p>
+    <p>
+        Actual TN, FP, FN and TP values will be displayed
+        after generating the confusion matrix from the test results.
+    </p>
+</section>
+
+    <section class="about-section">
+        <h2>Limitations & Future Scope</h2>
+        <p>
+            Detection accuracy can vary depending on image quality,
+            lighting and road conditions. Future improvements may include
+            real-time video detection, improved model accuracy and
+            location-based pothole reporting.
+        </p>
+    </section>
+
+</div>
+
+{% endblock %}

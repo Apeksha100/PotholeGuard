@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Map · PotholeGuard{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<h1 style="font-size:1.35rem;margin-bottom:0.25rem">🗺️ Pothole Map</h1>
+<p style="color:var(--muted);font-size:0.9rem;margin-bottom:0.75rem">
+  Sample geo-tagged locations by severity. Connect GPS-enabled captures for live pins from your surveys.
+</p>
+
+<div class="info-box">
+  <strong>Legend</strong>
+  <span style="color:#22c55e">● Minor</span> &nbsp;
+  <span style="color:#f59e0b">● Moderate</span> &nbsp;
+  <span style="color:#ef4444">● Severe</span>
+</div>
+
+<div class="grid-4" style="margin-bottom:0.75rem">
+  <div class="kpi"><div class="val" id="tTotal">—</div><div class="lbl">Total</div></div>
+  <div class="kpi"><div class="val" id="tSevere">—</div><div class="lbl">Severe</div></div>
+  <div class="kpi"><div class="val" id="tMod">—</div><div class="lbl">Moderate</div></div>
+  <div class="kpi"><div class="val" id="tMinor">—</div><div class="lbl">Minor</div></div>
+</div>
+
+<div id="map"></div>
+
+<p class="section-title">Location list</p>
+<table id="mapTable">
+  <thead><tr><th>ID</th><th>Lat</th><th>Lon</th><th>Certainty</th><th>Severity</th></tr></thead>
+  <tbody></tbody>
+</table>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const points = [];
+const baseLat = 28.6139, baseLon = 77.2090;
+const severities = ['Minor','Moderate','Severe'];
+const colors = {Minor:'#22c55e', Moderate:'#f59e0b', Severe:'#ef4444'};
+for (let i = 1; i <= 22; i++) {
+  const sev = severities[Math.floor(Math.random()*3)];
+  points.push({
+    id: i,
+    lat: baseLat + (Math.random()-0.5)*0.16,
+    lon: baseLon + (Math.random()-0.5)*0.16,
+    conf: +(0.48 + Math.random()*0.48).toFixed(2),
+    severity: sev
+  });
+}
+document.getElementById('tTotal').textContent = points.length;
+document.getElementById('tSevere').textContent = points.filter(p=>p.severity==='Severe').length;
+document.getElementById('tMod').textContent = points.filter(p=>p.severity==='Moderate').length;
+document.getElementById('tMinor').textContent = points.filter(p=>p.severity==='Minor').length;
+
+const map = L.map('map').setView([baseLat, baseLon], 12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+const tbody = document.querySelector('#mapTable tbody');
+points.forEach(p => {
+  L.circleMarker([p.lat, p.lon], {
+    radius: p.severity==='Severe'?10:p.severity==='Moderate'?7:5,
+    color: colors[p.severity], fillColor: colors[p.severity], fillOpacity: 0.85, weight: 1
+  }).addTo(map).bindPopup(`<b>#${p.id}</b> · ${p.severity}<br>Certainty: ${p.conf}`);
+  tbody.innerHTML += `<tr><td>${p.id}</td><td>${p.lat.toFixed(4)}</td><td>${p.lon.toFixed(4)}</td><td>${p.conf}</td><td>${p.severity}</td></tr>`;
+});
+</script>
+{% endblock %}
